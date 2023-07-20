@@ -240,6 +240,7 @@ static const struct drm_display_mode mode_60hz = {
 	.vtotal = FHD_FRAME_HEIGHT + FHD_VFP_60 + FHD_VSA_60 + FHD_VBP_60,			//VBP
 };
 
+#ifdef ENABLE_30HZ
 static const struct drm_display_mode mode_30hz = {
 	.clock = FHD_CLK_30,
 	.hdisplay = FHD_FRAME_WIDTH,
@@ -251,6 +252,7 @@ static const struct drm_display_mode mode_30hz = {
 	.vsync_end = FHD_FRAME_HEIGHT + FHD_VFP_30 + FHD_VSA_30,					//VSA
 	.vtotal = FHD_FRAME_HEIGHT + FHD_VFP_30 + FHD_VSA_30 + FHD_VBP_30,			//VBP
 };
+#endif
 
 /* Attention
  *  1."FPS_INIT_INDEX" is related to switch frame rate,when modifying the initial code should modify it.
