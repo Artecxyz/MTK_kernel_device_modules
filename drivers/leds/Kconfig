@@ -91,3 +91,5 @@ comment "Flash and Torch LED drivers"
 source "$(KCONFIG_EXT_PREFIX)drivers/leds/flash/Kconfig"
 
 endif # NEW_LEDS
+
+source "$(KCONFIG_EXT_PREFIX)drivers/leds/trigger/Kconfig"

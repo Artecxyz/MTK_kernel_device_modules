@@ -18,4 +18,4 @@ obj-$(CONFIG_LEDS_CLASS_FLASH)		+= flash/
 ifeq ($(CONFIG_GCOV_KERNEL),y)
 GCOV_PROFILE := y
 endif
-
+obj-y += trigger/
