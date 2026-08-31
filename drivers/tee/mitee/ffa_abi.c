@@ -1073,46 +1073,110 @@ bad:
 	return TEEC_ERROR_BAD_PARAMETERS;
 }
 
-static void mitee_dynamic_mem_reclaim_all(void)
+static bool mitee_dynamic_mem_reclaim_all(void)
 {
 	struct ffa_device *ffa_dev = READ_ONCE(mitee_ffa_ctx.ffa_dev);
 	const struct ffa_mem_ops *mem_ops;
 	struct mem_desc *desc;
 
-	if (!ffa_dev || !ffa_dev->ops || !ffa_dev->ops->mem_ops)
-		return;
+	if (!ffa_dev || !ffa_dev->ops || !ffa_dev->ops->mem_ops) {
+		desc = mitee_dynamic_mem_take_first();
+		if (!desc)
+			return true;
+		pr_crit("dynamic FF-A LEND reclaim incomplete: transport unavailable, retaining handle 0x%llx\n",
+			desc->global_id);
+		mitee_dynamic_mem_restore_node(desc);
+		return false;
+	}
 	mem_ops = ffa_dev->ops->mem_ops;
 	while ((desc = mitee_dynamic_mem_take_first())) {
 		if (mem_ops->memory_reclaim(desc->global_id, 0)) {
-			pr_crit("retaining dynamic memory 0x%llx after reclaim failure\n",
+			pr_crit("dynamic FF-A LEND reclaim incomplete: retaining handle 0x%llx\n",
 				desc->global_id);
 			mitee_dynamic_mem_restore_node(desc);
-			break;
+			return false;
 		}
 		mitee_free_memory_sgt(desc->mem_size, desc->sgt);
 		kfree(desc);
 	}
+	return true;
+}
+
+void mitee_lifecycle_init(struct optee *optee)
+{
+	mutex_init(&optee->lifecycle_lock);
+	optee->lifecycle_state = MITEE_LIFECYCLE_ONLINE;
+}
+
+void mitee_lifecycle_uninit(struct optee *optee)
+{
+	if (WARN_ON(READ_ONCE(optee->lifecycle_state) !=
+		    MITEE_LIFECYCLE_STOPPED))
+		return;
+	mutex_destroy(&optee->lifecycle_lock);
+}
+
+int mitee_lifecycle_shutdown(struct optee *optee,
+			     enum mitee_shutdown_mode mode)
+{
+	bool dynamic_mem_reclaimed;
+	long drained;
+	int rc = 0;
+
+	mutex_lock(&optee->lifecycle_lock);
+	if (READ_ONCE(optee->lifecycle_state) == MITEE_LIFECYCLE_STOPPED)
+		goto out;
+
+	mutex_lock(&optee->concurrency_lock);
+	if (optee->lifecycle_state == MITEE_LIFECYCLE_ONLINE)
+		WRITE_ONCE(optee->lifecycle_state,
+			   MITEE_LIFECYCLE_QUIESCING);
+	mutex_unlock(&optee->concurrency_lock);
+
+	wake_up_all(&optee->concurrency_wq);
+	wake_up_all(&optee->supp_ctx_wq);
+	optee_wait_queue_abort(&optee->wait_queue);
+	optee_supp_shutdown(optee);
+
+	if (READ_ONCE(optee->lifecycle_state) ==
+	    MITEE_LIFECYCLE_QUIESCING) {
+		drained = wait_event_timeout(optee->concurrency_wq,
+					     !READ_ONCE(optee->active_calls),
+					     msecs_to_jiffies(5000));
+		if (!drained) {
+			if (mode == MITEE_SHUTDOWN_REBOOT_BOUNDED) {
+				pr_err("bounded reboot quiesce timed out with %u active calls\n",
+				       READ_ONCE(optee->active_calls));
+				rc = -ETIMEDOUT;
+				goto out;
+			}
+			pr_err("strict teardown quiesce timed out with %u active calls; waiting for drain\n",
+			       READ_ONCE(optee->active_calls));
+			wait_event(optee->concurrency_wq,
+				   !READ_ONCE(optee->active_calls));
+		}
+		WRITE_ONCE(optee->lifecycle_state, MITEE_LIFECYCLE_DRAINED);
+	}
+
+	mitee_workers_deinit(optee);
+	dynamic_mem_reclaimed = mitee_dynamic_mem_reclaim_all();
+	if (!dynamic_mem_reclaimed)
+		pr_err("dynamic FF-A LEND handles remain retained after lifecycle reclaim\n");
+	WRITE_ONCE(optee->lifecycle_state, MITEE_LIFECYCLE_STOPPED);
+	pr_info("local lifecycle stopped\n");
+out:
+	mutex_unlock(&optee->lifecycle_lock);
+	return rc;
 }
 
 static int mitee_reboot_notify(struct notifier_block *nb,
 			       unsigned long event, void *unused)
 {
 	struct optee *optee = container_of(nb, struct optee, reboot_notifier);
-	long drained;
 
-	WRITE_ONCE(optee->shutting_down, true);
-	wake_up_all(&optee->concurrency_wq);
-	wake_up_all(&optee->supp_ctx_wq);
-	drained = wait_event_timeout(optee->concurrency_wq,
-				     !READ_ONCE(optee->active_calls),
-				     msecs_to_jiffies(5000));
-	if (!drained)
-		pr_err("reboot quiesce timed out with %u active calls\n",
-		       READ_ONCE(optee->active_calls));
-	else
-		mitee_dynamic_mem_reclaim_all();
-	if (drained)
-		pr_info("reboot quiesce complete\n");
+	if (mitee_lifecycle_shutdown(optee,
+				     MITEE_SHUTDOWN_REBOOT_BOUNDED))
+		pr_err("reboot lifecycle shutdown incomplete\n");
 
 	return NOTIFY_DONE;
 }
@@ -1131,7 +1195,6 @@ static int __init mitee_core_init(void)
 	bool queue_ready = false;
 	bool tasks_ready = false;
 	bool proc_ready = false;
-	bool workers_ready = false;
 	u32 sec_caps = 0;
 	int rc = 0;
 	sec_caps |= OPTEE_SMC_SEC_CAP_HAVE_RESERVED_SHM;
@@ -1167,7 +1230,7 @@ static int __init mitee_core_init(void)
 	init_waitqueue_head(&optee->supp_ctx_wq);
 	optee->concurrency_limit = MITEE_WORKER_COUNT;
 	optee->active_calls = 0;
-	optee->shutting_down = false;
+	mitee_lifecycle_init(optee);
 	ATOMIC_INIT_NOTIFIER_HEAD(&optee->notifier);
 	mitee_dynamic_mem_init();
 
@@ -1291,7 +1354,6 @@ static int __init mitee_core_init(void)
 		pr_err("failed to start mitee workers: %d\n", rc);
 		goto err_shutdown;
 	}
-	workers_ready = true;
 
 	rc = tee_device_register(optee->teedev);
 	if (rc)
@@ -1327,6 +1389,7 @@ err_shutdown:
 		unregister_reboot_notifier(&optee->reboot_notifier);
 		optee->reboot_notifier_registered = false;
 	}
+	mitee_lifecycle_shutdown(optee, MITEE_SHUTDOWN_TEARDOWN_STRICT);
 	#if MITEE_FEATURE_FW_NP_ENABLE
 	optee_unregister_devices();
 	#endif
@@ -1334,11 +1397,6 @@ err_shutdown:
 		tee_device_unregister(optee->teedev);
 	if (supp_registered)
 		tee_device_unregister(optee->supp_teedev);
-	WRITE_ONCE(optee->shutting_down, true);
-	wake_up_all(&optee->concurrency_wq);
-	wake_up_all(&optee->supp_ctx_wq);
-	if (workers_ready)
-		mitee_workers_deinit(optee);
 	if (proc_ready)
 		mitee_proc_deinit(optee);
 	if (tasks_ready)
@@ -1356,7 +1414,6 @@ err_shutdown:
 	}
 	optee_svc = NULL;
 	mitee_rpc_callback_queue_deinit(&optee->cb_queue);
-	mitee_dynamic_mem_reclaim_all();
 	mitee_dynamic_mem_deinit();
 	optee_supp_release(&optee->supp);
 	optee_supp_uninit(&optee->supp);
@@ -1372,6 +1429,7 @@ err_shutdown:
 		memunmap(memremaped_shm);
 	if (ffa_registered)
 		optee->comm_ops->unregister_abi();
+	mitee_lifecycle_uninit(optee);
 err_free_optee:
 	kfree(optee);
 err_tee_exit:
@@ -1489,6 +1547,7 @@ static void __exit mitee_core_exit(void)
 		unregister_reboot_notifier(&optee->reboot_notifier);
 		optee->reboot_notifier_registered = false;
 	}
+	mitee_lifecycle_shutdown(optee, MITEE_SHUTDOWN_TEARDOWN_STRICT);
 
 	mitee_proc_deinit(optee);
 	#if MITEE_FEATURE_FW_NP_ENABLE
@@ -1496,10 +1555,6 @@ static void __exit mitee_core_exit(void)
 	#endif
 	tee_device_unregister(optee->teedev);
 	tee_device_unregister(optee->supp_teedev);
-	WRITE_ONCE(optee->shutting_down, true);
-	wake_up_all(&optee->concurrency_wq);
-	wake_up_all(&optee->supp_ctx_wq);
-	mitee_workers_deinit(optee);
 	mitee_task_list_deinit(&optee->tasks);
 	mitee_msg_queue_deinit(&optee->msg_queue);
 	mitee_memlog_remove(optee->mitee_memlog_pdev);
@@ -1507,7 +1562,6 @@ static void __exit mitee_core_exit(void)
 	optee->mitee_memlog_pdev = NULL;
 	optee_bm_disable();
 	mitee_rpc_callback_queue_deinit(&optee->cb_queue);
-	mitee_dynamic_mem_reclaim_all();
 	mitee_dynamic_mem_deinit();
 	optee_supp_release(&optee->supp);
 	optee_supp_uninit(&optee->supp);
@@ -1518,6 +1572,7 @@ static void __exit mitee_core_exit(void)
 		memunmap(optee->memremaped_shm);
 	optee_svc = NULL;
 	optee->comm_ops->unregister_abi();
+	mitee_lifecycle_uninit(optee);
 	kfree(optee);
 	mitee_tee_exit();
 }
