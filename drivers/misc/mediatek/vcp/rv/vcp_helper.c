@@ -309,6 +309,16 @@ struct mtk_mbox_device vcp_mboxdev = {
 	.recv_count = 0,
 	.send_count = 0,
 	.post_cb = (mbox_rx_cb_t)vcp_clr_spm_reg,
+	/*
+	 * rodin 6.18: vcp stays on across system suspend (vcp-ao-feature) and
+	 * its firmware keeps delivering mbox IRQs while the AP sleeps. Request
+	 * the mbox IRQs without IRQF_NO_SUSPEND so the enable_irq_wake() held
+	 * since probe arms them for the armed wakeup lifecycle; under the
+	 * default NO_SUSPEND + wakeup flag mix the PM core used to report
+	 * those wakes as "misconfigured IRQ".
+	 */
+	.has_irq_flags_override = true,
+	.irq_flags_override = IRQF_TRIGGER_NONE,
 };
 EXPORT_SYMBOL(vcp_mboxdev);
 

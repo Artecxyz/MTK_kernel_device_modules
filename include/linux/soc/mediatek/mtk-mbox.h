@@ -163,6 +163,18 @@ struct mtk_mbox_device {
 	mbox_rx_cb_t pre_cb;
 	mbox_rx_cb_t post_cb;
 	void *prdata;
+	/*
+	 * rodin 6.18: mbox IRQ request flags override. The default request marks
+	 * mbox IRQs IRQF_NO_SUSPEND, so suspend_device_irqs() never arms them;
+	 * an enable_irq_wake() on top is then reported by the PM core as an
+	 * abnormal wakeup ("misconfigured IRQ"). A driver whose tinySys keeps
+	 * running across system suspend (vcp is always-on) sets these to a
+	 * plain trigger type, so its already-held enable_irq_wake() arms the
+	 * IRQs like any standard wakeup interrupt. Unset keeps the legacy
+	 * behavior for every other mtk_mbox_probe() user.
+	 */
+	bool has_irq_flags_override;
+	unsigned long irq_flags_override;
 	bool log_enable;
 };
 

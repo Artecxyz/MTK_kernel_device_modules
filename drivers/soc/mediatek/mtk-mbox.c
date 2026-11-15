@@ -750,6 +750,10 @@ int mtk_mbox_probe(struct platform_device *pdev, struct mtk_mbox_device *mbdev,
 	unsigned long mbox_flag = IRQF_NO_SUSPEND | IRQF_TRIGGER_NONE;
 	minfo = &(mbdev->info_table[mbox]);
 
+	/* rodin 6.18: per-device override, see struct mtk_mbox_device */
+	if (mbdev->has_irq_flags_override)
+		mbox_flag = mbdev->irq_flags_override | IRQF_TRIGGER_NONE;
+
 	if (pdev) {
 		snprintf(name, sizeof(name), "mbox%d_base", mbox);
 		res = platform_get_resource_byname(pdev, IORESOURCE_MEM, name);
