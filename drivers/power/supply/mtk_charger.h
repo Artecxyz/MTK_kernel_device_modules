@@ -1187,4 +1187,5 @@ extern void generate_xm_single_uevent(struct mtk_charger *info,
 #define ONLINE_GET_IDX(online)		((online >> 4) & 0xf)
 #define ONLINE_GET_ATTACH(online)	(online & 0xf)
 
+extern int get_hwc_from_dtb(char *hwc);
 #endif /* __MTK_CHARGER_H */
