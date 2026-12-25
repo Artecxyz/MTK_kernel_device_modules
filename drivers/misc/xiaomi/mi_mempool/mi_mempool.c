@@ -453,7 +453,7 @@ static bool check_last_refill_time_interval(void)
  */
 static bool check_watermark(struct mi_dynamic_page_pool *pool)
 {
-	enum zone_type classzone_idx = gfp_zone(pool->gfp_mask);
+	enum zone_type classzone_idx = __gfp_zone(pool->gfp_mask);
 	struct zone *zone;
 	int mark, z, o;
 
@@ -541,7 +541,7 @@ static struct page *mi_dynamic_page_pool_alloc(unsigned int order,
 	struct page *page;
 
 	if (current == pg_mi_mempool->refill_worker ||
-	    gfp_zone(gfp_mask) < gfp_zone(pool->gfp_mask))
+	    __gfp_zone(gfp_mask) < __gfp_zone(pool->gfp_mask))
 		return NULL;
 	page = mi_dynamic_page_pool_remove(pool);
 	if (page) {

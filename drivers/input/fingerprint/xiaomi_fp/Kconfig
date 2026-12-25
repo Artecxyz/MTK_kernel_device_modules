@@ -1,5 +1,5 @@
 config XIAOMI_SPI_TEE
-	bool "Xiaomi fingerprint TEE driver (6.6 blob xiaomi_spi_tee.ko builtin)"
+	tristate "Xiaomi fingerprint TEE driver (xiaomi_spi_tee)"
 	help
 	  Xiaomi fingerprint chardev/netlink driver (compatible
 	  xiaomi,xiaomi-fp). Rebuilt from the rodin 6.6 blob

@@ -1,5 +1,5 @@
 config XIAOMI_SIMTRAY
-	bool "Xiaomi SIM tray status driver (6.6 blob simtray.ko builtin)"
+	tristate "Xiaomi SIM tray status driver (simtray)"
 	depends on GPIOLIB
 	help
 	  Xiaomi SIM/SD card tray insertion and extraction monitoring.

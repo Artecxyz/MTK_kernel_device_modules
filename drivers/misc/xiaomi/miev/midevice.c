@@ -1,6 +1,7 @@
 #include <linux/vseq.h>
 // MIUI ADD: MiSight_LogEnhance
 
+#undef pr_fmt
 #define pr_fmt(fmt) "miev: " fmt
 
 #include "midevice.h"

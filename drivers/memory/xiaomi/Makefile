@@ -5,7 +5,7 @@
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/ufs/vendor/
 
-obj-y += mi-memory.o
+obj-$(CONFIG_XIAOMI_MI_MEMORY) += mi-memory.o
 
 mi-memory-y += memory_debugfs.o
 mi-memory-y += ufs_info.o

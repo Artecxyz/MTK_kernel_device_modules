@@ -1,5 +1,5 @@
 config XIAOMI_MI_MEMORY
-	bool "Xiaomi mi memory info (6.6 blob mi_memory.ko builtin)"
+	tristate "Xiaomi mi memory info (mi_memory)"
 	depends on SCSI_UFSHCD
 	help
 	  Xiaomi memory info provider (proc /proc/mv, /sys/class/mi_memory).

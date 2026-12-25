@@ -1,5 +1,5 @@
 config MI_EXCEPTION_LOG
-	bool "Xiaomi exception log device (6.6 blob mi_exception_log.ko builtin)"
+	tristate "Xiaomi exception log device (mi_exception_log)"
 	help
 	  /dev/mi_exception_log ring buffer for AIS exception logs. Rebuilt
 	  from the rodin 6.6 blob mi_exception_log.ko.

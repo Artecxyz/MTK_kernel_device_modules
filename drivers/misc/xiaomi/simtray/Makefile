@@ -2,4 +2,4 @@
 #
 # Makefile for xiaomi simtray (rodin 2026-10-04: 6.6 blob simtray.ko 内建重建)
 #
-obj-y += simtray.o
+obj-$(CONFIG_XIAOMI_SIMTRAY) += simtray.o
