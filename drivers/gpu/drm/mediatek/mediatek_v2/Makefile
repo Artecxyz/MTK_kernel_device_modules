@@ -215,7 +215,9 @@ ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/mdp/
 ccflags-y += -DSHARE_WROT_SRAM
 endif
 
-ccflags-$(CONFIG_MTK_CMDQ_MBOX_EXT) += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/cmdq/mailbox
+ifneq ($(filter y m,$(CONFIG_MTK_CMDQ_MBOX_EXT)),)
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/cmdq/mailbox
+endif
 
 ifneq ($(filter y m, $(CONFIG_MTK_LCM_PHYSICAL_ROTATION_HW)),)
 ccflags-y += -DMTK_LCM_PHYSICAL_ROTATION_HW

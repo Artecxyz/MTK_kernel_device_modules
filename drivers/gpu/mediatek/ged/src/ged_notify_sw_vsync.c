@@ -1634,7 +1634,7 @@ void ged_notify_sw_vsync_system_exit(void)
  * its callback queues work on the shared workqueue; an uninitialized
  * hrtimer or a NULL workqueue kills the boot.
  */
-static int __init ged_vsync_timer_early_init(void)
+int ged_vsync_timer_early_init(void)
 {
 	g_psNotifyWorkQueue = alloc_ordered_workqueue("ged_notify_sw_vsync",
 						WQ_HIGHPRI | WQ_FREEZABLE | WQ_MEM_RECLAIM);
@@ -1648,4 +1648,6 @@ static int __init ged_vsync_timer_early_init(void)
 		CLOCK_MONOTONIC, HRTIMER_MODE_REL);
 	return 0;
 }
+#ifndef MODULE
 early_initcall(ged_vsync_timer_early_init);
+#endif

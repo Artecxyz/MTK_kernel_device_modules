@@ -71,7 +71,7 @@ source "$(KCONFIG_EXT_PREFIX)drivers/gpu/drm/mediatek/dummy_drm/Kconfig"
 source "$(KCONFIG_EXT_PREFIX)drivers/gpu/drm/mediatek/dpc/Kconfig"
 
 config MTK_DRM_V2_FULL
-	bool "build full mediatek-drm v2 stack (rodin: scoped out of builtin batch 2)"
+	tristate "build full mediatek-drm v2 stack"
 	default n
 	help
 	  rodin r25: mtk_sync/mtk_panel_ext/mtk_disp_notify build builtin under

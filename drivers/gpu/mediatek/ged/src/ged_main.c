@@ -960,6 +960,9 @@ static int ged_init(void)
 	GED_ERROR err = GED_OK;
 
 	GED_LOGI("@%s: start to init ged driver\n", __func__);
+#ifdef MODULE
+	ged_vsync_timer_early_init();
+#endif
 
 	/* register platform driver */
 	err = platform_driver_register(&g_ged_pdrv);

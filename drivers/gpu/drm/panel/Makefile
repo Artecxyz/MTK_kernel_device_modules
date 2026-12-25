@@ -132,4 +132,6 @@ ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/smi/			\
              -I$(DEVICE_MODULES_PATH)/drivers/gpu/drm/mediatek/mediatek_v2/ \
 			 -I$(DEVICE_MODULES_PATH)/drivers/gpu/drm/mediatek/dpc/ \
 
-ccflags-$(CONFIG_DRM_MEDIATEK_PANEL) += -I$(DEVICE_MODULES_PATH)/drivers/leds/
+ifneq ($(filter y m,$(CONFIG_DRM_MEDIATEK_PANEL)),)
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/leds/
+endif

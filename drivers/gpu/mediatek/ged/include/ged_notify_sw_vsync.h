@@ -81,4 +81,6 @@ extern void MTKFWDump(void);
 extern unsigned long long g_ns_gpu_on_ts;
 extern u32 g_curr_pwr_state;
 
+int ged_vsync_timer_early_init(void);
+
 #endif
