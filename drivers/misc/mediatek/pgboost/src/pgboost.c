@@ -278,7 +278,7 @@ static void change_migrate_type(int mt, bool favor_rank1)
 			if (pfn_not_in_interesting_rank(pfn, favor_rank1)) {
 				/* Change migrate type and isolate it into list */
 				change_pageblock_migrate_type(page, MIGRATE_MOVABLE, pfn,
-						MIGRATETYPE_MASK);
+						PAGEBLOCK_MIGRATETYPE_MASK);
 				list_move_tail(&page->buddy_list, &list);
 				if (++slot == MT_BATCH)
 					break;
