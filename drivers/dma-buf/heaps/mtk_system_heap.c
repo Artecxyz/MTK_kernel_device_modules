@@ -219,7 +219,7 @@ static bool need_free_to_reserve_pool(int index)
  */
 static bool reserve_pool_watermark_ok(struct mtk_dmabuf_page_pool *pool, gfp_t gfp)
 {
-	int zone_idx = gfp_zone(gfp);
+	int zone_idx = __gfp_zone(gfp);
 	unsigned int order = pool->order;
 	int z, i, t;
 
