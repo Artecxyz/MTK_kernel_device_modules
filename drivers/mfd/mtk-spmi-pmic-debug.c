@@ -211,6 +211,7 @@ static void rodin_pmic_snapshot(struct device *dev,
 	}
 }
 
+#ifndef MODULE
 /*
  * Probe runs before the AEE ram console is registered, so the same snapshot is
  * taken again from late_initcall: that copy lands in the persistent SRAM ring
@@ -227,6 +228,7 @@ static int __init rodin_pmic_snapshot_late(void)
 	return 0;
 }
 late_initcall(rodin_pmic_snapshot_late);
+#endif
 
 static int mtk_spmi_debug_parse_dt(struct device *dev)
 {

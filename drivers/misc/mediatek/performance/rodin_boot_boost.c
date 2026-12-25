@@ -59,7 +59,9 @@
  * 置位的一次性标志（drivers/misc/xiaomi/bootmonitor/bootmonitor.c，
  * EXPORT_SYMBOL_GPL）。两件同镜像内建；写入方只置 true，读取方轮询。
  */
+#if IS_BUILTIN(CONFIG_XIAOMI_BOOTMONITOR)
 extern bool bm_boot_completed;
+#endif
 
 #define RBB_NR_CLUSTER	3
 #define RBB_TICK_MS	150
@@ -320,11 +322,13 @@ static void rbb_tick(struct work_struct *work)
 	 * ⇒ userspace 启动窗语义结束。复用 handover 出口即时释放全部地板并
 	 * 终态退出；30s 窗口仍作 bootmonitor 未发布标志时的兜底。
 	 */
+#if IS_BUILTIN(CONFIG_XIAOMI_BOOTMONITOR)
 	if (READ_ONCE(bm_boot_completed)) {
 		rbb_goto_level(RBB_RELEASED, "boot done");
 		rbb_state = RBB_DONE;
 		goto out;
 	}
+#endif
 
 	temp = rbb_read_temp();
 	rbb_last_temp = temp;

@@ -8,7 +8,7 @@
 
 #define PFX	"[TMEMPERF]: "
 
-extern u32 cpu_map;
+extern u32 tmem_cpu_map;
 
 enum tmemperf_cpu_map {
 	CPU_4_3_1_MAP = 1,

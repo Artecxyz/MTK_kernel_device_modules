@@ -49,7 +49,7 @@ void tmemperf_set_cpu_group_to_hfreq(enum tmemperf_cpu_group group,
 
 	if (group == CPU_SUPER_GROUP) {
 		freq_level_index = SUPER_CPU_FREQ_LEVEL_INDEX;
-		if (cpu_map == CPU_4_3_1_MAP) {
+		if (tmem_cpu_map == CPU_4_3_1_MAP) {
 			tmemperf_set_cpu_to_hfreq(7, high_freq, freq_level_index);
 		} else {
 			for (cpu = 0; cpu < 8; cpu++)
@@ -57,11 +57,11 @@ void tmemperf_set_cpu_group_to_hfreq(enum tmemperf_cpu_group group,
 		}
 	} else if (group == CPU_BIG_GROUP) {
 		freq_level_index = BIG_CPU_FREQ_LEVEL_INDEX;
-		if (cpu_map == CPU_4_3_1_MAP) {
+		if (tmem_cpu_map == CPU_4_3_1_MAP) {
 			tmemperf_set_cpu_to_hfreq(4, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(5, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(6, high_freq, freq_level_index);
-		} else if (cpu_map == CPU_6_2_MAP) {
+		} else if (tmem_cpu_map == CPU_6_2_MAP) {
 			tmemperf_set_cpu_to_hfreq(6, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(7, high_freq, freq_level_index);
 		} else {
@@ -70,12 +70,12 @@ void tmemperf_set_cpu_group_to_hfreq(enum tmemperf_cpu_group group,
 		}
 	} else if (group == CPU_LITTLE_GROUP) {
 		freq_level_index = LITTLE_CPU_FREQ_LEVEL_INDEX;
-		if (cpu_map == CPU_4_3_1_MAP) {
+		if (tmem_cpu_map == CPU_4_3_1_MAP) {
 			tmemperf_set_cpu_to_hfreq(0, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(1, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(2, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(3, high_freq, freq_level_index);
-		} else if (cpu_map == CPU_6_2_MAP) {
+		} else if (tmem_cpu_map == CPU_6_2_MAP) {
 			tmemperf_set_cpu_to_hfreq(0, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(1, high_freq, freq_level_index);
 			tmemperf_set_cpu_to_hfreq(2, high_freq, freq_level_index);

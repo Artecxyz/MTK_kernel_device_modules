@@ -41,7 +41,7 @@
 
 #if IS_ENABLED(CONFIG_ALLOC_TMEM_WITH_HIGH_FREQ)
 u32 tmem_high_freq;
-static u32 cpu_map;
+u32 tmem_cpu_map;
 #endif
 
 #if IS_ENABLED(CONFIG_TEST_MTK_TRUSTED_MEMORY)
@@ -331,8 +331,8 @@ static int trusted_mem_init(struct platform_device *pdev)
 		tmem_high_freq = 0;
 	}
 
-	ret = of_property_read_u32(node, "cpu-map", &cpu_map);
-	if (ret || !cpu_map) {
+	ret = of_property_read_u32(node, "cpu-map", &tmem_cpu_map);
+	if (ret || !tmem_cpu_map) {
 		pr_info("ALLOC_TMEM_WITH_HIGH_FREQ: invalid cpu map\n");
 		tmem_high_freq = 0;
 	}

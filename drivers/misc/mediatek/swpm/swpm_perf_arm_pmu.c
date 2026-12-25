@@ -16,7 +16,9 @@
 #include <swpm_perf_arm_pmu.h>
 
 unsigned int legacy_core_pmu_num = 3; /* rodin: 定义收口 */
+EXPORT_SYMBOL(legacy_core_pmu_num);
 unsigned int legacy_dsu_pmu_num = 1;
+EXPORT_SYMBOL(legacy_dsu_pmu_num);
 
 #define PMU_AI_EN 1
 
