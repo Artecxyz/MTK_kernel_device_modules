@@ -14,11 +14,11 @@ else
 obj-$(CONFIG_MTK_USB_BOOST) += usb_boost_common.o usb_boost_plat.o
 endif
 else
-obj-$(CONFIG_MTK_USB_BOOST) += usb_boost.o
-
-usb_boost-y := usb_boost_common.o usb_boost_plat.o
-
+ifeq ($(CONFIG_USB_MTK_HDRC), y)
 obj-$(CONFIG_MTK_USB_BOOST) += musb_boost.o
-
 musb_boost-y := musb_boost_common.o usb_boost_plat.o
+else
+obj-$(CONFIG_MTK_USB_BOOST) += usb_boost.o
+usb_boost-y := usb_boost_common.o usb_boost_plat.o
+endif
 endif

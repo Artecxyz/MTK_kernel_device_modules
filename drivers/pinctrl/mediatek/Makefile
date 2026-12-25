@@ -48,11 +48,11 @@ ccflags-y += -Dmtk_pctrl_show_one_pin=mtk_pctrl_show_one_pin_rodin
 
 # Core
 ifeq ($(CONFIG_DEVICE_MODULES_EINT_MTK),m)
-obj-$(CONFIG_DEVICE_MODULES_ALLOW_BUILTIN) += pinctrl-mtk-v2.o
+obj-m += pinctrl-mtk-v2.o
 else ifeq ($(CONFIG_DEVICE_MODULES_PINCTRL_MTK_V2),m)
-obj-$(CONFIG_DEVICE_MODULES_ALLOW_BUILTIN) += pinctrl-mtk-v2.o
+obj-m += pinctrl-mtk-v2.o
 else ifeq ($(CONFIG_DEVICE_MODULES_PINCTRL_MTK_PARIS),m)
-obj-$(CONFIG_DEVICE_MODULES_ALLOW_BUILTIN) += pinctrl-mtk-v2.o
+obj-m += pinctrl-mtk-v2.o
 endif
 
 ifeq ($(CONFIG_DEVICE_MODULES_EINT_MTK),y)

@@ -135,7 +135,7 @@ config MTK_FAN_THERMAL
 	  MTK pwm driver.
 
 config MTK_CPU_ISOLATE_THERMAL
-	bool "Mediatek cpu isolate cooling devices"
+	tristate "Mediatek cpu isolate cooling devices"
 	depends on MTK_CHARGER
 	help
 	  Enable this option to turn on cpu isolate cooler mechanisms

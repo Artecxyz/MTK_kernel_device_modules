@@ -42,7 +42,9 @@ ${MTK_LPM_DBG_COMMON_NAME}-objs += lpm_dbg_pm.o
 ${MTK_LPM_DBG_COMMON_NAME}-objs += lpm_dbg_spm_fs.o
 ${MTK_LPM_DBG_COMMON_NAME}-objs += lpm_dbg_trace_event.o
 ${MTK_LPM_DBG_COMMON_NAME}-objs += lpm_dbg_hwreq.o
+ifeq ($(CONFIG_MTK_LOW_POWER_MODULE),y)
 ${MTK_LPM_DBG_COMMON_NAME}-objs += lpm_dbg_mcupm_dep.o
+endif
 ${MTK_LPM_DBG_COMMON_NAME}-objs += $(LPM_MODULE_DEBUG_COMMON)
 
 

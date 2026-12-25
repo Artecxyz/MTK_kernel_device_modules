@@ -20,7 +20,7 @@ config MTK_MMINFRA_DEBUG
 	  is by default disabled on user load for security concern.
 
 config MTK_MMINFRA_DEBUG_STACK
-	bool "mminfra debug/imax stack (rodin: scoped out of builtin batch 2)"
+	tristate "mminfra debug/imax stack"
 	default n
 	help
 	  rodin r25: mm-fake-engine builds builtin under MTK_MMINFRA, while

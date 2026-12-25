@@ -11,4 +11,6 @@
 # GNU General Public License for more details.
 #
 obj-$(CONFIG_RT4831A_I2C) += rt4831a_drv.o
-ccflags-$(CONFIG_RT4831A_I2C) += -I$(DEVICE_MODULES_PATH)/drivers/leds/
+ifneq ($(filter y m,$(CONFIG_RT4831A_I2C)),)
+ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/leds/
+endif

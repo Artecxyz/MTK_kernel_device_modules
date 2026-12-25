@@ -19,7 +19,7 @@ ifneq ($(CONFIG_MTK_QOS_FRAMEWORK),)
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/misc/mediatek/qos
 endif
 
-ifeq ($(CONFIG_DEVICE_MODULES_MTK_THERMAL),y)
+ifneq ($(filter y m,$(CONFIG_DEVICE_MODULES_MTK_THERMAL)),)
 ccflags-y += -I$(DEVICE_MODULES_PATH)/drivers/thermal/mediatek/
 endif
 
