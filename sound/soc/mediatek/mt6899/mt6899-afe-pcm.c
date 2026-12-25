@@ -10636,9 +10636,30 @@ static int mt6899_afe_con3_freerun_late_init(void)
 
 	return 0;
 }
+#ifdef MODULE
+static int __init mt6899_afe_pcm_mod_init(void)
+{
+	int ret;
+
+	ret = platform_driver_register(&mt6899_afe_pcm_driver);
+	if (ret)
+		return ret;
+	mt6899_afe_con3_freerun_late_init();
+	return 0;
+}
+
+static void __exit mt6899_afe_pcm_mod_exit(void)
+{
+	platform_driver_unregister(&mt6899_afe_pcm_driver);
+}
+
+module_init(mt6899_afe_pcm_mod_init);
+module_exit(mt6899_afe_pcm_mod_exit);
+#else
 vseq_late_initcall(mt6899_afe_con3_freerun_late_init);
 
 vseq_module_platform_driver(mt6899_afe_pcm_driver);
+#endif
 
 MODULE_DESCRIPTION("Mediatek ALSA SoC AFE platform driver for 6899");
 MODULE_AUTHOR("Shane Chien <shane.chien@mediatek.com>");
