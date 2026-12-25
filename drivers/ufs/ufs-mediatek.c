@@ -3267,6 +3267,7 @@ static void ufs_mtk_config_scsi_dev(struct scsi_device *sdev)
 		dev_info(hba->dev, "%s: LUNs ready", __func__);
 		complete(&host->luns_added);
 	}
+	ufshcd_xiaomi_config_sdev(sdev);
 }
 
 #if IS_ENABLED(CONFIG_MTK_UFS_DEBUG_BUILD)
