@@ -12,6 +12,8 @@
 
 #include "mrdump_private.h"
 
+extern u64 kimage_vaddr;
+
 void mrdump_save_control_register(void *creg)
 {
 	struct aarch64_ctrl_regs *cregs = (struct aarch64_ctrl_regs *)creg;
@@ -38,9 +40,11 @@ void mrdump_arch_fill_machdesc(struct mrdump_machdesc *machdesc_p)
 	machdesc_p->kernel_pac_mask = (uint64_t)system_supports_address_auth() ?
 		ptrauth_kernel_pac_mask() : 0;
 #if defined(KIMAGE_VADDR)
-	machdesc_p->kimage_vaddr = (unsigned long)_text;
-#endif
+	machdesc_p->kimage_vaddr = (unsigned long)kimage_vaddr;
+	machdesc_p->kimage_offset = (unsigned long)(kimage_vaddr - KIMAGE_VADDR);
+#else
 	machdesc_p->kimage_offset = kaslr_offset();
+#endif
 	machdesc_p->kimage_voffset = (unsigned long)kimage_voffset;
 	machdesc_p->page_size = (unsigned long)PAGE_SIZE;
 }

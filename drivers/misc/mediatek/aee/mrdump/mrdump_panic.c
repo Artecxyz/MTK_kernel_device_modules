@@ -59,9 +59,10 @@ static void aee_exception_reboot(int reboot_reason)
 
 
 #if defined(CONFIG_RANDOMIZE_BASE) && defined(CONFIG_ARM64)
+extern u64 kimage_vaddr;
 static inline void show_kaslr(void)
 {
-	u64 const kaslr_off = kaslr_offset();
+	u64 const kaslr_off = kimage_vaddr - KIMAGE_VADDR;
 
 	pr_notice("Kernel Offset: 0x%llx from 0x%lx\n",
 			kaslr_off, KIMAGE_VADDR);

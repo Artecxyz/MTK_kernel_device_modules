@@ -52,7 +52,7 @@ static unsigned long p_init_begin;
 #define KALLS_ALGN	4
 #endif
 
-#if IS_ENABLED(CONFIG_KALLSYMS_BASE_RELATIVE)
+#if 1 /* Linux 6.18 kallsyms is always base-relative */
 unsigned long aee_get_kns_addr(void);
 
 unsigned long aee_get_kn_off(void)
@@ -154,7 +154,20 @@ static unsigned int mrdump_checking_names(unsigned int off,
 	data = mrdump_kn + off;
 	len = *data;
 	data++;
-	off += len + 1;
+	off++;
+
+	/*
+	 * Linux 6.2+/6.18 encodes compressed symbol lengths >= 128 bytes
+	 * (such as mangled Rust symbols) using 2-byte ULEB128; match
+	 * kernel/kallsyms.c:kallsyms_expand_symbol() so indices stay synced.
+	 */
+	if ((len & 0x80) != 0) {
+		len = (len & 0x7F) | (*data << 7);
+		data++;
+		off++;
+	}
+
+	off += len;
 
 	while (len) {
 		tptr = mrdump_ktt + *(mrdump_kti + *data);
@@ -183,7 +196,7 @@ tail:
 
 static unsigned long mrdump_idx2addr(int idx)
 {
-	if (!IS_ENABLED(CONFIG_KALLSYMS_BASE_RELATIVE))
+	if (0)
 		return *(mrdump_ka + idx);
 
 	if (!IS_ENABLED(CONFIG_KALLSYMS_ABSOLUTE_PERCPU))
