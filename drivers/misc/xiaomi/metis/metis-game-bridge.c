@@ -222,10 +222,19 @@ static void metis_bridge_account_task_time(void *unused, struct task_struct *p,
 	update_pkg_load(p, cpu_of(rq), 0, get_jiffies_64(), delta);
 }
 
+extern void (*mtk_sched_metis_select_task_rq_fair_hook)(struct task_struct *p,
+		int prev_cpu, int sd_flag, int wake_flags, int *new_cpu);
+extern void (*mtk_sched_metis_select_task_rq_rt_hook)(struct task_struct *p,
+		int prev_cpu, int sd_flag, int wake_flags, int *new_cpu);
+extern void (*mtk_sched_metis_can_migrate_task_hook)(struct task_struct *p,
+		int dst_cpu, int *can_migrate);
+extern bool (*mtk_sched_migt_skip_affinity_hook)(void);
+
 int metis_game_bridge_init(void)
 {
-	/* rodin 6.18（2026-11-03）：select_task_rq_fair/rt、can_migrate 三槽
-	 * 单属主化，本三实现改由 mtk scheduler 合并钩子直调（sched_main.c）。 */
+	WRITE_ONCE(mtk_sched_metis_select_task_rq_fair_hook, metis_bridge_select_task_rq_fair);
+	WRITE_ONCE(mtk_sched_metis_select_task_rq_rt_hook, metis_bridge_select_task_rq_rt);
+	WRITE_ONCE(mtk_sched_metis_can_migrate_task_hook, metis_bridge_can_migrate_task);
 	register_trace_android_rvh_sched_newidle_balance(metis_bridge_newidle_balance, NULL);
 	register_trace_android_rvh_find_lowest_rq(metis_bridge_find_lowest_rq, NULL);
 	register_trace_android_rvh_should_honor_rt_sync(metis_bridge_should_honor_rt_sync, NULL);
@@ -241,6 +250,10 @@ int metis_game_bridge_init(void)
  * 非受限 DECLARE_HOOK 两件。 */
 void metis_game_bridge_exit(void)
 {
+	WRITE_ONCE(mtk_sched_metis_select_task_rq_fair_hook, NULL);
+	WRITE_ONCE(mtk_sched_metis_select_task_rq_rt_hook, NULL);
+	WRITE_ONCE(mtk_sched_metis_can_migrate_task_hook, NULL);
+	WRITE_ONCE(mtk_sched_migt_skip_affinity_hook, NULL);
 	unregister_trace_android_vh_sched_setaffinity_early(mi_setaffinity_early, NULL);
 	unregister_trace_android_vh_map_util_freq(metis_bridge_map_util_freq, NULL);
 	unregister_trace_android_vh_account_task_time(metis_bridge_account_task_time, NULL);

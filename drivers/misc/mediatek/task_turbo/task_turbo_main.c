@@ -2448,6 +2448,9 @@ static void tt_tick(void *data, struct rq *rq)
 	}
 }
 
+extern void (*mtk_sched_tt_select_task_rq_fair_hook)(struct task_struct *p,
+		int prev_cpu, int sd_flag, int wake_flags, int *target_cpu);
+
 static int __init init_task_turbo(void)
 {
 	/* rodin 6.18（2026-10-12 尾部载体守卫）：尾部尺寸由 boot cmdline 决定（本树
@@ -2613,6 +2616,7 @@ static int __init init_task_turbo(void)
 	 * 重建实现）。此前指针恒 NULL，update_win_pid_status/tt_vip_algo/set_tdtgd
 	 * 等通道全部假绿（retval=0 但无任何动作）。 */
 	init_task_turbo_hook();
+	WRITE_ONCE(mtk_sched_tt_select_task_rq_fair_hook, tt_hook_select_task_rq_fair);
 
 failed:
 	if (ret)
@@ -2627,9 +2631,7 @@ register_failed:
 }
 static void  __exit exit_task_turbo(void)
 {
-	/*
-	 * vendor hook cannot unregister, please check vendor_hook.h
-	 */
+	WRITE_ONCE(mtk_sched_tt_select_task_rq_fair_hook, NULL);
 }
 vseq_module_init(init_task_turbo);
 module_exit(exit_task_turbo);

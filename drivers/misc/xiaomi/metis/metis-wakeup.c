@@ -358,8 +358,12 @@ int set_metis_wakeup_task(const char *value, const struct kernel_param *param)
 	return set_cold_start_app_tgid(tid);
 }
 
+extern void (*mtk_sched_wake_up_new_task_hook)(void *unused,
+		struct task_struct *task);
+
 int metis_wakeup_init(void)
 {
+	WRITE_ONCE(mtk_sched_wake_up_new_task_hook, wake_up_new_task_hook);
 	/* The stock registration return is intentionally ignored. */
 	register_trace_android_vh_syscall_prctl_finished(
 		metis_wakeup_syscall_prctl_finished_hook, NULL);
@@ -374,5 +378,5 @@ int metis_wakeup_init(void)
 
 void metis_wakeup_exit(void)
 {
-	/* Literal stock .text+0x1f1f0..0x1f1f4 is RET, no unregister. */
+	WRITE_ONCE(mtk_sched_wake_up_new_task_hook, NULL);
 }

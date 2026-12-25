@@ -57,6 +57,20 @@ MIGT_SLOT_REG(game_migt_skip_sched_tick_migrate_hook, game_migt_skip_sched_tick_
 MIGT_SLOT_REG(game_migt_should_skip_newidle_balance_hook, game_migt_should_skip_newidle_balance_hook, migt_cpu_fn);
 MIGT_SLOT_REG(game_migt_skip_lowest_rt_hook, game_migt_skip_lowest_rt_hook, migt_mask_fn);
 MIGT_SLOT_REG(game_migt_skip_vip_cpus_hook, game_migt_skip_vip_cpus_hook, migt_mask_fn);
-MIGT_SLOT_REG(game_migt_should_skip_affinity_task_hook, game_migt_should_skip_affinity_task_hook, migt_affinity_fn);
+extern bool (*mtk_sched_migt_skip_affinity_hook)(void);
+void register_game_migt_should_skip_affinity_task_hook(migt_affinity_fn hook)
+{
+	if (hook) {
+		WRITE_ONCE(game_migt_should_skip_affinity_task_hook, hook);
+		WRITE_ONCE(mtk_sched_migt_skip_affinity_hook, hook);
+	}
+}
+EXPORT_SYMBOL_GPL(register_game_migt_should_skip_affinity_task_hook);
+void unregister_game_migt_should_skip_affinity_task_hook(void)
+{
+	WRITE_ONCE(game_migt_should_skip_affinity_task_hook, NULL);
+	WRITE_ONCE(mtk_sched_migt_skip_affinity_hook, NULL);
+}
+EXPORT_SYMBOL_GPL(unregister_game_migt_should_skip_affinity_task_hook);
 MIGT_SLOT_REG(game_migt_group_dep_hook, game_migt_group_dep_hook, migt_group_fn);
 MIGT_SLOT_REG(oem_freq_hook, oem_freq_hook, migt_oem_freq_fn);

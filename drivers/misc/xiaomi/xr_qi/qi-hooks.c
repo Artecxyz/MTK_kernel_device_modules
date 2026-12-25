@@ -653,15 +653,17 @@ static void qi_percpu_rwsem_wq_add(void *unused, struct percpu_rw_semaphore *sem
 	rcu_read_unlock();
 }
 
+extern void (*mtk_sched_qi_select_task_rq_rt_hook)(struct task_struct *p,
+		int prev_cpu, int sd_flag, int wake_flags, int *new_cpu);
+
 int qi_vh_comm_register(void)
 {
-	/* rodin 6.18（2026-11-03）：rvh select_task_rq_rt 槽位单属主化，本实现
-	 * 改由 mtk scheduler 合并钩子直调；原先册即首启 -16（EBUSY）根因。 */
+	WRITE_ONCE(mtk_sched_qi_select_task_rq_rt_hook, qi_select_task_rq_rt);
 	return register_trace_android_vh_free_task(qi_free_task, NULL);
 }
 void qi_vh_comm_unregister(void)
 {
-	/* The restricted RT probe is intentionally left registered by stock. */
+	WRITE_ONCE(mtk_sched_qi_select_task_rq_rt_hook, NULL);
 	unregister_trace_android_vh_free_task(qi_free_task, NULL);
 }
 /* rodin 6.18（2026-11-05）：dup_task_struct 三连清（fork.c android_init_vendor_data/
